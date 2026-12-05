@@ -888,7 +888,7 @@
           <div class="divider"></div>
           <div class="field">
             <label>${esc(s.geminiKeyLbl)}</label>
-            <input id="s-gemini-key" type="password" placeholder="${state.settings.hasServerGeminiKey ? '•••••••• (Apps Script)' : 'AIza...'}" value="${esc(state.settings.geminiApiKey)}" />
+            <input id="s-gemini-key" type="password" placeholder="${state.settings.hasServerGeminiKey ? '•••••••• (Apps Script)' : 'AIza... / AQ....'}" value="${esc(state.settings.geminiApiKey)}" />
           </div>
           <div class="field">
             <label>Gemini Model</label>
@@ -1090,7 +1090,11 @@
     window.clearChat = function() { state.chat = []; renderInsights(); };
 
     async function callGeminiDirect(systemPrompt, contents, jsonMode) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.settings.geminiModel)}:generateContent?key=${encodeURIComponent(state.settings.geminiApiKey)}`;
+      const apiKey = state.settings.geminiApiKey.trim();
+      const base = apiKey.startsWith('AQ.')
+        ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/'
+        : 'https://generativelanguage.googleapis.com/v1beta/models/';
+      const url = `${base}${encodeURIComponent(state.settings.geminiModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

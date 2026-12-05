@@ -285,8 +285,11 @@ function chatWithGeminiServer(datasetContext, history, userMessage, language) {
 }
 
 function callGeminiApi_(apiKey, model, payload) {
-  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-    encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+  const key = String(apiKey || '').trim();
+  const base = key.indexOf('AQ.') === 0
+    ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/'
+    : 'https://generativelanguage.googleapis.com/v1beta/models/';
+  const url = base + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
   const resp = UrlFetchApp.fetch(url, {
     method: 'post',
     contentType: 'application/json',
