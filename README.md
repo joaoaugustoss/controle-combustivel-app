@@ -5,10 +5,9 @@ Aplicativo Web Progressivo (**PWA** com **Google Material 3**) instalável diret
 ## Recursos
 
 - **PWA Instalável & Offline-First**: Manifesto completo (`manifest.json`), ícones GM3 e Service Worker (`sw.js`) — funciona offline no posto e sincroniza automaticamente ao voltar o sinal.
-- **Painel & Filtros**: Período (`Tudo`, `3M`, `6M`, `12M`), ano, mês e volume (`< 20 L` / `≥ 20 L`), KPIs e 4 gráficos interativos (Gasto Mensal, Consumo `km/L`, Preço/L e Custo/km).
+- **Painel & Filtros**: Período (`Tudo`, `Mês atual`, `Último mês`, `3M`, `6M`, `12M`), ano, mês e volume (`< 20 L` / `≥ 20 L`), KPIs e 4 gráficos interativos (Gasto Mensal, Consumo `km/L`, Preço/L e Custo/km).
 - **Novo Abastecimento**: Grava na primeira linha vazia da `Página1` preservando todas as fórmulas (`Distância`, `Preço por Litro`, `Mês/Ano`, `Mês`, `Ano`).
-- **Gemini IA (`gemini-3.8-flash`)**: Insights automáticos e chat interativo sobre todo o seu histórico.
-- **Manutenção (`Página2`) & Calculadoras**: Regra dos 70% Etanol vs. Gasolina, estimador de viagem, previsão do próximo abastecimento e orçamento mensal.
+- **Manutenção (`Página2`) & Calculadoras**: Registro de serviços com quilometragem, data, próxima revisão, **valor (R$)** e observações, além da regra dos 70% Etanol vs. Gasolina, estimador de viagem, previsão do próximo abastecimento e orçamento mensal.
 - **Privacidade**: Nenhum dado pessoal fica no repositório público; a URL `/exec` e o `API_SECRET` ficam salvos apenas no `localStorage` do seu celular.
 
 ## Como Publicar & Instalar no Celular

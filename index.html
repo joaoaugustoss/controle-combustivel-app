@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Controle Combustível — GM3 PWA instalável conectado ao Google Sheets com gráficos interativos, manutenção, calculadoras e Gemini IA." />
+  <meta name="description" content="Controle Combustível — GM3 PWA instalável conectado ao Google Sheets com gráficos interativos, filtros, manutenção e calculadoras." />
   <title>Controle Combustível</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
@@ -250,13 +250,6 @@
     .progress-fill { height: 100%; border-radius: 999px; background: var(--md-primary); transition: width 0.3s ease; }
     .progress-fill.over { background: var(--sem-danger); }
 
-    .chat-list { display: flex; flex-direction: column; gap: 10px; }
-    .chat-bubble { max-width: 88%; padding: 11px 14px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-    .chat-bubble.user { align-self: flex-end; background: var(--md-primary); color: var(--md-on-primary); border-radius: 18px 18px 4px 18px; }
-    .chat-bubble.model { align-self: flex-start; background: var(--md-surface-high); color: var(--md-on-surface); border-radius: 18px 18px 18px 4px; }
-    .chat-composer { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-    .chat-composer input { flex: 1; background: var(--md-surface-lowest); color: var(--md-on-surface); border: 1px solid var(--md-outline-variant); border-radius: 999px; padding: 11px 16px; font: inherit; outline: none; }
-
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48); display: none; align-items: flex-end; justify-content: center; z-index: 60; }
     .sheet-backdrop.open { display: flex; }
     .sheet-panel { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--md-surface-low); border-radius: 28px 28px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow: var(--elev-3); }
@@ -281,7 +274,6 @@
       </div>
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v11H4zm6-5h4v16h-4zm6 8h4v8h-4z"/></svg></span><span data-i18n="tabDashboard">Painel</span></button>
       <button class="nav-item" data-tab="add" onclick="switchTab('add')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></span><span data-i18n="tabAdd">Abastecer</span></button>
-      <button class="nav-item" data-tab="insights" onclick="switchTab('insights')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg></span><span data-i18n="tabInsights">Gemini IA</span></button>
       <button class="nav-item" data-tab="tools" onclick="switchTab('tools')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span data-i18n="tabTools">Manut. &amp; Calc</span></button>
     </nav>
 
@@ -306,7 +298,6 @@
       <main class="content-wrap">
         <section id="tab-dashboard" class="tab-view active"></section>
         <section id="tab-add" class="tab-view"></section>
-        <section id="tab-insights" class="tab-view"></section>
         <section id="tab-tools" class="tab-view"></section>
       </main>
     </div>
@@ -314,7 +305,6 @@
     <nav class="bottom-nav" aria-label="Bottom navigation">
       <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v11H4zm6-5h4v16h-4zm6 8h4v8h-4z"/></svg></span><span data-i18n="tabDashboard">Painel</span></button>
       <button class="nav-item" data-tab="add" onclick="switchTab('add')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></span><span data-i18n="tabAdd">Abastecer</span></button>
-      <button class="nav-item" data-tab="insights" onclick="switchTab('insights')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg></span><span data-i18n="tabInsights">Gemini IA</span></button>
       <button class="nav-item" data-tab="tools" onclick="switchTab('tools')"><span class="nav-pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span data-i18n="tabTools">Manut. &amp; Calc</span></button>
     </nav>
   </div>
@@ -341,18 +331,18 @@
         { id: 'demo_6', date: '2026-10-21', odometerKm: 44020, totalValue: 215.4, liters: 34.2, distanceKm: 0, autonomyKm: 195, pricePerLiter: 6.30, engineTimeSeconds: null, synced: true }
       ],
       maintenance: [
-        { id: 'demo_m1', description: 'Troca de óleo 5W30 + filtro', odometerKm: 40000, date: '2026-06-10', nextDueKm: 50000, notes: 'Exemplo demo', synced: true }
+        { id: 'demo_m1', description: 'Troca de óleo 5W30 + filtro', odometerKm: 40000, date: '2026-06-10', nextDueKm: 50000, cost: 380.0, notes: 'Exemplo demo', synced: true }
       ]
     };
 
     const I18N = {
       'pt-BR': {
-        tabDashboard: 'Painel', tabAdd: 'Abastecer', tabInsights: 'Gemini IA', tabTools: 'Manut. & Calc',
+        tabDashboard: 'Painel', tabAdd: 'Abastecer', tabTools: 'Manut. & Calc',
         installApp: 'Instalar', modeLive: 'Conectado', modeOffline: 'Não conectado',
         connectTitle: 'Conecte sua planilha Controle Combustível',
         connectDesc: 'Cole a URL do Web App do Apps Script (/exec) e seu API_SECRET nas Configurações para sincronizar seus dados ao vivo com segurança (armazenados apenas neste aparelho).',
         connectBtn: 'Conectar Planilha', demoBtn: 'Testar com Demo',
-        filters: 'Filtros', clear: 'Limpar', periodAll: 'Tudo', p3m: '3M', p6m: '6M', p12m: '12M',
+        filters: 'Filtros', clear: 'Limpar', periodAll: 'Tudo', pCurMonth: 'Mês atual', pLastMonth: 'Último mês', p3m: '3M', p6m: '6M', p12m: '12M',
         allMonths: 'Todos meses', volAll: 'Qualquer vol.', volSmall: '< 20 L', volLarge: '≥ 20 L',
         months: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
         totalSpend: 'Gasto Total', avgEff: 'Consumo Médio', avgPrice: 'Preço Médio/L', avgCostKm: 'Custo por km',
@@ -367,13 +357,6 @@
         hours: 'Tempo Ligado (h)', minutes: 'Minutos', preview: 'Prévia Calculada',
         prevPrice: 'Preço/L', prevDist: 'Distância', prevEff: 'Consumo anterior',
         saveFill: 'Registrar Abastecimento', errInvalid: 'Preencha data, odômetro, valor e litros válidos (> 0).',
-        insightsTitle: 'Insights & Assistente Gemini', genGemini: 'Gerar com Gemini',
-        tagGemini: 'Gemini IA', tagLocal: 'Análise Local',
-        geminiHint: 'Conecte a planilha (com chave Gemini no Apps Script) ou adicione sua chave API Gemini nas Configurações (⚙).',
-        openSettings: 'Configurações', chatTitle: 'Pergunte ao Gemini sobre seus dados',
-        chatPh: 'Ex: Qual mês teve maior gasto? Meu consumo melhorou?', clearChat: 'Limpar',
-        chatThinking: 'Gemini está analisando sua planilha...',
-        suggestions: ['Qual mês teve o maior gasto e por quê?','Meu consumo está melhorando nos últimos meses?','Rende mais tanque cheio ou abastecimentos de R$ 100?','Quais manutenções planejar para minha quilometragem atual?'],
         forecastTitle: 'Previsões & Orçamento Mensal', nextFill: 'Próximo abastecimento previsto',
         avgInterval: 'Intervalo médio', dailyKm: 'Média diária', budget: 'Orçamento mensal',
         projected: 'Projeção do mês', ethTitle: 'Calculadora Etanol vs. Gasolina',
@@ -383,24 +366,25 @@
         saveTank: 'Economia/tanque', saveMonth: 'Economia/mês',
         tripTitle: 'Estimador de Custo de Viagem', tripDist: 'Distância da viagem (km)',
         tripCost: 'Custo estimado', tripFuel: 'Combustível estimado',
-        maintTitle: 'Manutenções (Página2)', addMaint: 'Nova Manutenção',
-        serviceDesc: 'Serviço (ex: Troca de óleo, Pneus, Pastilhas)', nextDueKm: 'Próxima revisão (km) — opcional',
+        maintTitle: 'Manutenções (Página2)', maintTotal: 'Total', addMaint: 'Nova Manutenção',
+        serviceDesc: 'Serviço (ex: Troca de óleo, Pneus, Pastilhas)', maintCost: 'Valor (R$) — opcional',
+        nextDueKm: 'Próxima revisão (km) — opcional',
         notes: 'Observações — opcional', save: 'Salvar', cancel: 'Cancelar',
         kmSince: 'Rodados desde serviço', kmUntil: 'Faltam para próxima', overdue: 'Revisão atrasada!',
         settingsTitle: 'Configurações', langLbl: 'Idioma', themeLbl: 'Tema GM3',
         light: 'Claro', dark: 'Escuro', sheetSection: 'Conexão Google Sheets (Apps Script)',
         scriptUrlLbl: 'URL do Web App (/exec)', scriptTokenLbl: 'Token Secreto (API_SECRET)',
-        testConn: 'Testar Conexão', geminiKeyLbl: 'Chave API Gemini (opcional se já salva no Apps Script)',
+        testConn: 'Testar Conexão',
         budgetLbl: 'Orçamento mensal (R$)', queueTitle: 'Fila Offline', noQueue: 'Nenhum item pendente.',
         synced: 'Sincronizado', pending: 'Na fila offline', savedOk: 'Salvo com sucesso!'
       },
       'en': {
-        tabDashboard: 'Dashboard', tabAdd: 'Add Fuel', tabInsights: 'Gemini AI', tabTools: 'Maint. & Calc',
+        tabDashboard: 'Dashboard', tabAdd: 'Add Fuel', tabTools: 'Maint. & Calc',
         installApp: 'Install', modeLive: 'Connected', modeOffline: 'Not connected',
         connectTitle: 'Connect your Controle Combustível Sheet',
         connectDesc: 'Paste your Apps Script Web App URL (/exec) and API_SECRET in Settings to sync live (credentials stay strictly in your device localStorage).',
         connectBtn: 'Connect Sheet', demoBtn: 'Load Demo Data',
-        filters: 'Filters', clear: 'Clear', periodAll: 'All Time', p3m: '3M', p6m: '6M', p12m: '12M',
+        filters: 'Filters', clear: 'Clear', periodAll: 'All Time', pCurMonth: 'This Month', pLastMonth: 'Last Month', p3m: '3M', p6m: '6M', p12m: '12M',
         allMonths: 'All Months', volAll: 'Any Volume', volSmall: '< 20 L', volLarge: '≥ 20 L',
         months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
         totalSpend: 'Total Spend', avgEff: 'Avg Economy', avgPrice: 'Avg Price/L', avgCostKm: 'Cost per km',
@@ -415,13 +399,6 @@
         hours: 'Engine Time (h)', minutes: 'Minutes', preview: 'Calculated Preview',
         prevPrice: 'Price/L', prevDist: 'Distance', prevEff: 'Prev tank economy',
         saveFill: 'Save Fill-Up', errInvalid: 'Enter valid date, odometer, value, and liters (> 0).',
-        insightsTitle: 'Gemini AI Insights & Chat', genGemini: 'Generate with Gemini',
-        tagGemini: 'Gemini AI', tagLocal: 'On-Device',
-        geminiHint: 'Connect your Apps Script (with Gemini key saved there) or enter a Gemini API key in Settings (⚙).',
-        openSettings: 'Settings', chatTitle: 'Ask Gemini about your fuel data',
-        chatPh: 'e.g. Which month cost the most? Is my km/L improving?', clearChat: 'Clear',
-        chatThinking: 'Gemini is analyzing your log...',
-        suggestions: ['Which month had my highest fuel spend and why?','Is my fuel economy improving or declining recently?','Do I get better km/L on full tanks vs R$ 100 fill-ups?','What maintenance should I schedule for my odometer?'],
         forecastTitle: 'Forecasts & Monthly Budget', nextFill: 'Predicted next fill-up',
         avgInterval: 'Avg interval', dailyKm: 'Daily average', budget: 'Monthly budget',
         projected: 'Projected month', ethTitle: 'Ethanol vs. Gasoline Calculator',
@@ -431,14 +408,15 @@
         saveTank: 'Savings/tank', saveMonth: 'Savings/month',
         tripTitle: 'Trip Cost Estimator', tripDist: 'Trip distance (km)',
         tripCost: 'Estimated cost', tripFuel: 'Estimated fuel',
-        maintTitle: 'Maintenance Log (Página2)', addMaint: 'Add Service',
-        serviceDesc: 'Service (e.g. Oil change, Tires, Brake pads)', nextDueKm: 'Next due (km) — optional',
+        maintTitle: 'Maintenance Log (Página2)', maintTotal: 'Total', addMaint: 'Add Service',
+        serviceDesc: 'Service (e.g. Oil change, Tires, Brake pads)', maintCost: 'Cost (R$) — optional',
+        nextDueKm: 'Next due (km) — optional',
         notes: 'Notes — optional', save: 'Save', cancel: 'Cancel',
         kmSince: 'Driven since service', kmUntil: 'Remaining until due', overdue: 'Service overdue!',
         settingsTitle: 'Settings', langLbl: 'Language', themeLbl: 'GM3 Theme',
         light: 'Light', dark: 'Dark', sheetSection: 'Google Sheets Bridge (Apps Script)',
         scriptUrlLbl: 'Web App URL (/exec)', scriptTokenLbl: 'Secret Token (API_SECRET)',
-        testConn: 'Test Connection', geminiKeyLbl: 'Gemini API Key (optional if saved in Apps Script)',
+        testConn: 'Test Connection',
         budgetLbl: 'Monthly budget (R$)', queueTitle: 'Offline Queue', noQueue: 'No pending items.',
         synced: 'Synced', pending: 'Queued offline', savedOk: 'Saved successfully!'
       }
@@ -457,18 +435,10 @@
         theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
         scriptUrl: '',
         scriptToken: '',
-        geminiApiKey: '',
-        hasServerGeminiKey: false,
-        geminiModel: 'gemini-3.8-flash',
         monthlyBudgetBrl: 600
       },
       calc: { ethPrice: '4.19', gasPrice: '6.35', ratio: '70', tank: '45', tripDist: '250' },
       form: { date: todayIso(), odo: '', val: '', lit: '', auto: '', hrs: '', mins: '' },
-      geminiInsights: null,
-      isGeneratingInsights: false,
-      insightsError: '',
-      chat: [],
-      isChatLoading: false,
       isSyncing: false,
       connTestMsg: '',
       chartSelections: {}
@@ -498,7 +468,17 @@
 
     function t() { return I18N[state.settings.language] || I18N['pt-BR']; }
     function todayIso() { return new Date().toISOString().slice(0, 10); }
-    function parseNum(v) { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : NaN; }
+    function parseNum(v) {
+      let s = String(v ?? '').trim().replace(/^R\$\s*/i, '').replace(/\s+/g, '');
+      if (!s) return NaN;
+      if (s.includes(',') && s.includes('.') && s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(',', '.');
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
     function fmtMoney(v) { return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function fmtInt(v) { return Math.round(Number(v || 0)).toLocaleString('pt-BR'); }
     function esc(str) { return String(str ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -508,9 +488,12 @@
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (saved) {
-          state.settings = Object.assign(state.settings, saved.settings || {});
-          if (['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro'].includes(state.settings.geminiModel)) {
-            state.settings.geminiModel = 'gemini-3.8-flash';
+          if (saved.settings) {
+            state.settings.language = saved.settings.language || state.settings.language;
+            state.settings.theme = saved.settings.theme || state.settings.theme;
+            state.settings.scriptUrl = saved.settings.scriptUrl || '';
+            state.settings.scriptToken = saved.settings.scriptToken || '';
+            state.settings.monthlyBudgetBrl = Number(saved.settings.monthlyBudgetBrl) || 600;
           }
           state.fillUps = Array.isArray(saved.fillUps) ? saved.fillUps : [];
           state.maintenance = Array.isArray(saved.maintenance) ? saved.maintenance : [];
@@ -606,19 +589,40 @@
     }
 
     function getAllMaintenance() {
-      return [...state.maintenance, ...state.pendingMaintenance].sort((a, b) => (b.odometerKm || 0) - (a.odometerKm || 0));
+      return [...state.maintenance, ...state.pendingMaintenance]
+        .map(item => {
+          let cost = (item.cost !== null && item.cost !== undefined && item.cost !== '') ? parseNum(item.cost) : NaN;
+          let notes = String(item.notes || '').trim();
+          if (!(cost > 0) && /^R\$\s*[\d.,]+$/i.test(notes)) {
+            cost = parseNum(notes);
+            notes = '';
+          }
+          return Object.assign({}, item, { cost: (Number.isFinite(cost) && cost > 0) ? cost : null, notes });
+        })
+        .sort((a, b) => (b.odometerKm || 0) - (a.odometerKm || 0));
+    }
+
+    function formatYm(dateObj) {
+      return dateObj.getFullYear() + '-' + String(dateObj.getMonth() + 1).padStart(2, '0');
     }
 
     function applyFilters(records) {
       if (!records.length) return [];
       const maxDate = records.reduce((m, r) => r.date > m ? r.date : m, '0000-00-00');
       let minDate = null;
-      if (state.filter.period !== 'ALL') {
+      let targetYm = null;
+      if (state.filter.period === 'CUR_MONTH') {
+        targetYm = formatYm(new Date());
+      } else if (state.filter.period === 'LAST_MONTH') {
+        const now = new Date();
+        targetYm = formatYm(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      } else if (state.filter.period !== 'ALL') {
         const d = new Date(maxDate + 'T00:00:00');
         d.setMonth(d.getMonth() - (state.filter.period === '3M' ? 3 : state.filter.period === '6M' ? 6 : 12));
         minDate = d.toISOString().slice(0, 10);
       }
       return records.filter(r => {
+        if (targetYm && r.date.slice(0, 7) !== targetYm) return false;
         if (minDate && r.date < minDate) return false;
         if (state.filter.year && Number(r.date.slice(0, 4)) !== state.filter.year) return false;
         if (state.filter.month && Number(r.date.slice(5, 7)) !== state.filter.month) return false;
@@ -666,46 +670,6 @@
       const daysInMonth = new Date(Number(lastYm.slice(0, 4)), Number(lastYm.slice(5, 7)), 0).getDate();
       const budget = state.settings.monthlyBudgetBrl || 600;
       return { avgDays, avgDailyKm, nextDate: nextDt.toISOString().slice(0, 10), avg3m, curMonthSpend, projected: (curMonthSpend / Math.max(1, lastDay)) * daysInMonth, ratio: budget > 0 ? curMonthSpend / budget : 0 };
-    }
-
-    function generateLocalInsights(allRows, maint, forecast) {
-      if (!allRows.length) return [];
-      const isPt = state.settings.language === 'pt-BR', m = computeMetrics(allRows), comp = allRows.filter(r => r.distanceKm > 0 && r.liters > 0), recent6 = comp.slice(-6);
-      const recEff = recent6.length ? recent6.reduce((s, r) => s + r.distanceKm, 0) / recent6.reduce((s, r) => s + r.liters, 0) : null;
-      const out = [];
-      if (m.avgEff && recEff) {
-        const delta = ((recEff - m.avgEff) / m.avgEff) * 100;
-        out.push({ category: 'ECONOMY', title: isPt ? 'Tendência de Consumo Recente' : 'Recent Fuel Economy Trend', summary: isPt ? `Nos últimos 6 abastecimentos fechados sua média foi ${recEff.toFixed(2)} km/L (histórico geral: ${m.avgEff.toFixed(2)} km/L, ${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%).` : `Over your last 6 completed fill-ups you averaged ${recEff.toFixed(2)} km/L vs ${m.avgEff.toFixed(2)} km/L overall (${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%).`, metricBadge: `${recEff.toFixed(2)} km/L`, tone: delta >= 0 ? 'POSITIVE' : 'WARNING' });
-      }
-      if (m.latestPrice && m.avgPrice) {
-        const diff = m.latestPrice - m.avgPrice;
-        out.push({ category: 'PRICING', title: isPt ? 'Preço por Litro vs. Média' : 'Price per Liter vs. Average', summary: isPt ? `Último abastecimento a ${fmtMoney(m.latestPrice)}/L frente à média de ${fmtMoney(m.avgPrice)}/L (mín ${fmtMoney(m.minPrice)} / máx ${fmtMoney(m.maxPrice)}).` : `Latest fill-up was ${fmtMoney(m.latestPrice)}/L vs ${fmtMoney(m.avgPrice)}/L average (min ${fmtMoney(m.minPrice)} / max ${fmtMoney(m.maxPrice)}).`, metricBadge: `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} R$/L`, tone: diff <= 0.05 ? 'POSITIVE' : 'WARNING' });
-      }
-      if (maint.length) {
-        const driven = Math.max(0, m.latestOdo - maint[0].odometerKm);
-        out.push({ category: 'MAINTENANCE', title: isPt ? 'Acompanhamento de Manutenção' : 'Maintenance Watch', summary: isPt ? `Desde "${maint[0].description}" (${fmtInt(maint[0].odometerKm)} km) você já rodou ${fmtInt(driven)} km.` : `Since "${maint[0].description}" (${fmtInt(maint[0].odometerKm)} km) you have driven ${fmtInt(driven)} km.`, metricBadge: `+${fmtInt(driven)} km`, tone: driven > 30000 ? 'WARNING' : 'INFO' });
-      }
-      out.push({ category: 'FORECAST', title: isPt ? 'Ritmo de Gasto & Próximo Abastecimento' : 'Spending Pace & Next Fill-Up', summary: isPt ? `Você abastece a cada ${forecast.avgDays.toFixed(1)} dias (${forecast.avgDailyKm.toFixed(1)} km/dia). Média mensal recente: ${fmtMoney(forecast.avg3m)}.` : `You refuel every ${forecast.avgDays.toFixed(1)} days (${forecast.avgDailyKm.toFixed(1)} km/day). Recent 3-month average: ${fmtMoney(forecast.avg3m)}/mo.`, metricBadge: `R$ ${Math.round(forecast.avg3m)}/mês`, tone: forecast.avg3m > state.settings.monthlyBudgetBrl ? 'WARNING' : 'INFO' });
-      return out;
-    }
-
-    function buildGeminiContext(allRows, maint, forecast) {
-      const m = computeMetrics(allRows);
-      const lines = [
-        `=== CONTROLE COMBUSTÍVEL SUMMARY ===`,
-        `Fill-ups: ${m.count} | Range: ${allRows[0]?.date || '-'} to ${allRows[allRows.length - 1]?.date || '-'}`,
-        `Odometer: ${Math.round(allRows[0]?.odometerKm || 0)} to ${Math.round(m.latestOdo)} km`,
-        `Total spend: R$ ${m.totalSpend.toFixed(2)} | Liters: ${m.totalLiters.toFixed(1)} L | Tracked dist: ${Math.round(m.totalDist)} km`,
-        `Avg economy: ${m.avgEff ? m.avgEff.toFixed(2) + ' km/L' : 'N/A'} | Avg price: ${m.avgPrice ? 'R$ ' + m.avgPrice.toFixed(2) : 'N/A'} | Cost/km: ${m.avgCostKm ? 'R$ ' + m.avgCostKm.toFixed(2) : 'N/A'}`,
-        `Avg interval: ${forecast.avgDays.toFixed(1)} days | Daily km: ${forecast.avgDailyKm.toFixed(1)} | Next fill-up: ${forecast.nextDate || '-'} | Budget: R$ ${state.settings.monthlyBudgetBrl}`,
-        `\n=== MONTHLY BREAKDOWN ===`
-      ];
-      m.monthly.forEach(b => lines.push(`${b.ym} | R$ ${b.spend.toFixed(2)} | ${b.liters.toFixed(1)}L | ${Math.round(b.dist)}km | R$ ${b.avgPrice.toFixed(2)}/L | ${b.avgEff ? b.avgEff.toFixed(2) + 'km/L' : '-'} | ${b.fills} fills`));
-      lines.push(`\n=== RECENT 20 FILL-UPS ===`);
-      allRows.slice(-20).forEach(r => lines.push(`${r.date} | ${Math.round(r.odometerKm)}km | R$${r.totalValue.toFixed(2)} | ${r.liters.toFixed(2)}L | dist ${Math.round(r.distanceKm)} | R$${r.pricePerLiter.toFixed(2)}/L | ${r.eff ? r.eff.toFixed(2) + 'km/L' : '-'}`));
-      lines.push(`\n=== MAINTENANCE (Página2) ===`);
-      maint.forEach(x => lines.push(`- ${x.description} @ ${Math.round(x.odometerKm)} km ${x.nextDueKm ? '(next: ' + Math.round(x.nextDueKm) + ' km)' : ''}`));
-      return lines.join('\n');
     }
 
     // =========================================================================
@@ -773,7 +737,7 @@
       const effPts = filtered.filter(r => r.eff && r.eff >= 2 && r.eff <= 35).map(r => ({ label: r.date.slice(5), value: r.eff, detail: `${r.date}: ${r.eff.toFixed(2)} km/L (${Math.round(r.distanceKm)} km / ${r.liters.toFixed(2)} L)` }));
       const pricePts = filtered.filter(r => r.pricePerLiter > 0).map(r => ({ label: r.date.slice(5), value: r.pricePerLiter, detail: `${r.date}: ${fmtMoney(r.pricePerLiter)}/L (${fmtMoney(r.totalValue)} • ${r.liters.toFixed(2)} L)` }));
       const cpkPts = filtered.filter(r => r.cpk && r.cpk >= 0.1 && r.cpk <= 5).map(r => ({ label: r.date.slice(5), value: r.cpk, detail: `${r.date}: ${fmtMoney(r.cpk)}/km (${Math.round(r.distanceKm)} km)` }));
-      const periodBtns = [['ALL', s.periodAll], ['3M', s.p3m], ['6M', s.p6m], ['12M', s.p12m]].map(([k, lbl]) => `<button class="filter-chip ${state.filter.period === k && !state.filter.year ? 'selected' : ''}" onclick="setFilterPeriod('${k}')">${esc(lbl)}</button>`).join('');
+      const periodBtns = [['ALL', s.periodAll], ['CUR_MONTH', s.pCurMonth], ['LAST_MONTH', s.pLastMonth], ['3M', s.p3m], ['6M', s.p6m], ['12M', s.p12m]].map(([k, lbl]) => `<button class="filter-chip ${state.filter.period === k && !state.filter.year ? 'selected' : ''}" onclick="setFilterPeriod('${k}')">${esc(lbl)}</button>`).join('');
       const yearBtns = years.map(y => `<button class="filter-chip ${state.filter.year === y ? 'selected' : ''}" onclick="setFilterYear(${y})">${y}</button>`).join('');
       const monthBtns = `<button class="filter-chip ${!state.filter.month ? 'selected' : ''}" onclick="setFilterMonth(null)">${esc(s.allMonths)}</button>` + s.months.map((lbl, idx) => `<button class="filter-chip ${state.filter.month === idx + 1 ? 'selected' : ''}" onclick="setFilterMonth(${idx + 1})">${esc(lbl)}</button>`).join('');
       const historyCards = filtered.slice().reverse().slice(0, 60).map(r => {
@@ -805,23 +769,15 @@
       if (host) host.innerHTML = (ppl || dist) ? `<div class="gm3-primary-card"><div style="font-size:12px;font-weight:700;margin-bottom:8px">${esc(s.preview)}</div><div class="row-between tabular">${ppl ? `<div><div style="font-size:11px;opacity:.8">${esc(s.prevPrice)}</div><div style="font-size:17px;font-weight:700">${fmtMoney(ppl)}/L</div></div>` : ''}${dist ? `<div><div style="font-size:11px;opacity:.8">${esc(s.prevDist)}</div><div style="font-size:17px;font-weight:700">+${Math.round(dist)} km</div></div>` : ''}${prevEff ? `<div><div style="font-size:11px;opacity:.8">${esc(s.prevEff)}</div><div style="font-size:17px;font-weight:700">${prevEff.toFixed(2)} km/L</div></div>` : ''}</div></div>` : '';
     }
 
-    function renderInsights() {
-      const s = t(), all = getAllEnrichedFillUps(), maint = getAllMaintenance(), cards = state.geminiInsights || generateLocalInsights(all, maint, computeForecast(all));
-      const hasAi = Boolean(state.settings.geminiApiKey || (isSheetConfigured() && state.settings.hasServerGeminiKey));
-      const cardsHtml = cards.map(c => `<div class="gm3-elevated-card"><div class="row-between" style="margin-bottom:8px"><span class="pill ${c.tone === 'POSITIVE' ? 'pill-positive' : c.tone === 'WARNING' ? 'pill-warning' : 'pill-info'}">${esc(c.category)}</span>${c.metricBadge ? `<strong class="tabular" style="font-size:13px">${esc(c.metricBadge)}</strong>` : ''}</div><div style="font-size:15px;font-weight:700;margin-bottom:4px">${esc(c.title)}</div><div style="font-size:13px;color:var(--md-on-surface-variant)">${esc(c.summary)}</div></div>`).join('');
-      const suggestionsHtml = s.suggestions.map(q => `<button class="filter-chip" onclick="sendChat(${JSON.stringify(q).replace(/"/g, '&quot;')})">${esc(q)}</button>`).join('');
-      const chatHtml = state.chat.map(m => `<div class="chat-bubble ${m.isUser ? 'user' : 'model'}">${esc(m.text)}</div>`).join('');
-      document.getElementById('tab-insights').innerHTML = `<div class="stack"><div class="row-between" style="flex-wrap:wrap"><div><h2 class="section-title" style="font-size:20px;margin:0">${esc(s.insightsTitle)}</h2><span class="pill ${state.geminiInsights ? 'pill-positive' : 'pill-info'}" style="margin-top:6px">${esc(state.geminiInsights ? s.tagGemini : s.tagLocal)}</span></div><button class="btn-filled" ${state.isGeneratingInsights ? 'disabled' : ''} onclick="generateGeminiInsights()">✨ ${esc(state.isGeneratingInsights ? '...' : s.genGemini)}</button></div>${!hasAi ? `<div class="gm3-tonal-banner"><span style="font-size:12.5px">${esc(s.geminiHint)}</span><button class="btn-tonal" onclick="openSettingsModal()">${esc(s.openSettings)}</button></div>` : ''}${state.insightsError ? `<div class="gm3-outlined-card" style="background:var(--md-error-container);color:var(--md-on-error-container);border:none">${esc(state.insightsError)}</div>` : ''}<div class="charts-grid">${cardsHtml}</div><div class="divider"></div><div class="row-between"><h3 class="section-title" style="margin:0">${esc(s.chatTitle)}</h3>${state.chat.length ? `<button class="btn-text" onclick="clearChat()">${esc(s.clearChat)}</button>` : ''}</div><div class="chip-row">${suggestionsHtml}</div><div class="chat-list">${chatHtml}${state.isChatLoading ? `<div class="chat-bubble model">${esc(s.chatThinking)}</div>` : ''}</div><div class="chat-composer"><input id="chatInput" type="text" placeholder="${esc(s.chatPh)}" onkeydown="if(event.key==='Enter')sendChatFromInput()" /><button class="btn-filled" ${state.isChatLoading ? 'disabled' : ''} onclick="sendChatFromInput()">➤</button></div></div>`;
-    }
-
     function renderTools() {
       const s = t(), all = getAllEnrichedFillUps(), maint = getAllMaintenance(), m = computeMetrics(all), f = computeForecast(all);
       const pctBudget = Math.round(f.ratio * 100), overBudget = f.ratio > 1;
+      const maintTotalCost = maint.reduce((acc, item) => acc + (item.cost > 0 ? item.cost : 0), 0);
       const maintHtml = maint.map(item => {
         const since = Math.max(0, m.latestOdo - item.odometerKm), until = item.nextDueKm != null ? item.nextDueKm - m.latestOdo : null, overdue = until !== null && until <= 0;
-        return `<div class="gm3-outlined-card"><div class="row-between"><strong style="font-size:15px">🔧 ${esc(item.description)}</strong><div class="row">${item.synced ? '' : `<span class="pill pill-warning">${esc(s.pending)}</span>`}${!item.synced ? `<button class="btn-text" style="color:var(--sem-danger);padding:2px 6px" onclick="deletePendingMaint('${esc(item.id)}')">✕</button>` : ''}</div></div><div class="tabular" style="font-size:12.5px;color:var(--md-on-surface-variant);margin-top:5px">${fmtInt(item.odometerKm)} km ${item.date ? '• ' + esc(item.date) : ''} • ${esc(s.kmSince)}: ${fmtInt(since)} km</div>${until !== null ? `<div style="margin-top:7px"><span class="pill ${overdue ? 'pill-danger' : 'pill-positive'} tabular">${overdue ? esc(s.overdue) + ' (' + fmtInt(-until) + ' km)' : esc(s.kmUntil) + ': ' + fmtInt(until) + ' km'}</span></div>` : ''}${item.notes ? `<div style="font-size:12px;color:var(--md-on-surface-variant);margin-top:5px">${esc(item.notes)}</div>` : ''}</div>`;
+        return `<div class="gm3-outlined-card"><div class="row-between"><strong style="font-size:15px">🔧 ${esc(item.description)}</strong><div class="row">${item.cost > 0 ? `<span class="pill pill-info tabular" style="font-weight:700">${fmtMoney(item.cost)}</span>` : ''}${item.synced ? '' : `<span class="pill pill-warning">${esc(s.pending)}</span>`}${!item.synced ? `<button class="btn-text" style="color:var(--sem-danger);padding:2px 6px" onclick="deletePendingMaint('${esc(item.id)}')">✕</button>` : ''}</div></div><div class="tabular" style="font-size:12.5px;color:var(--md-on-surface-variant);margin-top:5px">${fmtInt(item.odometerKm)} km ${item.date ? '• ' + esc(item.date) : ''} • ${esc(s.kmSince)}: ${fmtInt(since)} km</div>${until !== null ? `<div style="margin-top:7px"><span class="pill ${overdue ? 'pill-danger' : 'pill-positive'} tabular">${overdue ? esc(s.overdue) + ' (' + fmtInt(-until) + ' km)' : esc(s.kmUntil) + ': ' + fmtInt(until) + ' km'}</span></div>` : ''}${item.notes ? `<div style="font-size:12px;color:var(--md-on-surface-variant);margin-top:5px">${esc(item.notes)}</div>` : ''}</div>`;
       }).join('');
-      document.getElementById('tab-tools').innerHTML = `<div class="stack"><h2 class="section-title">${esc(s.forecastTitle)}</h2><div class="gm3-elevated-card stack" style="gap:10px"><div class="row-between tabular"><div><div style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.nextFill)}</div><div style="font-size:18px;font-weight:700">${esc(f.nextDate || '—')}</div></div><div style="text-align:right;font-size:12px;color:var(--md-on-surface-variant)"><div>${esc(s.avgInterval)}: <strong>${f.avgDays.toFixed(1)} d</strong></div><div>${esc(s.dailyKm)}: <strong>${f.avgDailyKm.toFixed(1)} km/d</strong></div></div></div><div class="row-between tabular" style="font-size:13px"><span>${esc(s.budget)}: <strong>${fmtMoney(f.curMonthSpend)} / ${fmtMoney(state.settings.monthlyBudgetBrl)}</strong></span><strong style="color:${overBudget ? 'var(--sem-danger)' : 'var(--md-primary)'}">${pctBudget}%</strong></div><div class="progress-track"><div class="progress-fill ${overBudget ? 'over' : ''}" style="width:${Math.min(100, pctBudget)}%"></div></div><div class="tabular" style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.projected)}: ${fmtMoney(f.projected)} (3M avg: ${fmtMoney(f.avg3m)})</div></div><div class="charts-grid"><div class="gm3-elevated-card stack" style="gap:10px"><div><div style="font-size:15px;font-weight:700">${esc(s.ethTitle)}</div><div style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.ethSub)}</div></div><div class="grid-2"><div class="field"><label>${esc(s.ethPrice)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.ethPrice)}" oninput="updateCalc('ethPrice',this.value)" /></div><div class="field"><label>${esc(s.gasPrice)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.gasPrice)}" oninput="updateCalc('gasPrice',this.value)" /></div><div class="field"><label>${esc(s.ratio)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.ratio)}" oninput="updateCalc('ratio',this.value)" /></div><div class="field"><label>${esc(s.tank)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.tank)}" oninput="updateCalc('tank',this.value)" /></div></div><div id="ethResultBox" class="tabular"></div></div><div class="gm3-elevated-card stack" style="gap:10px"><div style="font-size:15px;font-weight:700">${esc(s.tripTitle)}</div><div class="field"><label>${esc(s.tripDist)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.tripDist)}" oninput="updateCalc('tripDist',this.value)" /></div><div id="tripResultBox" class="row-between tabular" style="margin-top:6px"></div></div></div><div class="row-between" style="margin-top:4px"><h2 class="section-title" style="margin:0">${esc(s.maintTitle)}</h2><button class="btn-tonal" onclick="openAddMaintenanceModal()">＋ ${esc(s.addMaint)}</button></div><div class="stack" style="gap:10px">${maintHtml}</div></div>`;
+      document.getElementById('tab-tools').innerHTML = `<div class="stack"><h2 class="section-title">${esc(s.forecastTitle)}</h2><div class="gm3-elevated-card stack" style="gap:10px"><div class="row-between tabular"><div><div style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.nextFill)}</div><div style="font-size:18px;font-weight:700">${esc(f.nextDate || '—')}</div></div><div style="text-align:right;font-size:12px;color:var(--md-on-surface-variant)"><div>${esc(s.avgInterval)}: <strong>${f.avgDays.toFixed(1)} d</strong></div><div>${esc(s.dailyKm)}: <strong>${f.avgDailyKm.toFixed(1)} km/d</strong></div></div></div><div class="row-between tabular" style="font-size:13px"><span>${esc(s.budget)}: <strong>${fmtMoney(f.curMonthSpend)} / ${fmtMoney(state.settings.monthlyBudgetBrl)}</strong></span><strong style="color:${overBudget ? 'var(--sem-danger)' : 'var(--md-primary)'}">${pctBudget}%</strong></div><div class="progress-track"><div class="progress-fill ${overBudget ? 'over' : ''}" style="width:${Math.min(100, pctBudget)}%"></div></div><div class="tabular" style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.projected)}: ${fmtMoney(f.projected)} (3M avg: ${fmtMoney(f.avg3m)})</div></div><div class="charts-grid"><div class="gm3-elevated-card stack" style="gap:10px"><div><div style="font-size:15px;font-weight:700">${esc(s.ethTitle)}</div><div style="font-size:12px;color:var(--md-on-surface-variant)">${esc(s.ethSub)}</div></div><div class="grid-2"><div class="field"><label>${esc(s.ethPrice)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.ethPrice)}" oninput="updateCalc('ethPrice',this.value)" /></div><div class="field"><label>${esc(s.gasPrice)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.gasPrice)}" oninput="updateCalc('gasPrice',this.value)" /></div><div class="field"><label>${esc(s.ratio)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.ratio)}" oninput="updateCalc('ratio',this.value)" /></div><div class="field"><label>${esc(s.tank)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.tank)}" oninput="updateCalc('tank',this.value)" /></div></div><div id="ethResultBox" class="tabular"></div></div><div class="gm3-elevated-card stack" style="gap:10px"><div style="font-size:15px;font-weight:700">${esc(s.tripTitle)}</div><div class="field"><label>${esc(s.tripDist)}</label><input type="text" inputmode="decimal" value="${esc(state.calc.tripDist)}" oninput="updateCalc('tripDist',this.value)" /></div><div id="tripResultBox" class="row-between tabular" style="margin-top:6px"></div></div></div><div class="row-between" style="margin-top:4px;flex-wrap:wrap"><div class="row" style="flex-wrap:wrap"><h2 class="section-title" style="margin:0">${esc(s.maintTitle)}</h2>${maintTotalCost > 0 ? `<span class="pill pill-info tabular">${esc(s.maintTotal)}: ${fmtMoney(maintTotalCost)}</span>` : ''}</div><button class="btn-tonal" onclick="openAddMaintenanceModal()">＋ ${esc(s.addMaint)}</button></div><div class="stack" style="gap:10px">${maintHtml}</div></div>`;
       updateCalculatorsOnly();
     }
 
@@ -850,7 +806,7 @@
 
     window.openAddMaintenanceModal = function() {
       const s = t(), latestOdo = Math.round(computeMetrics(getAllEnrichedFillUps()).latestOdo || 0);
-      document.getElementById('modalBody').innerHTML = `<div class="stack"><h3 style="margin:0;font-size:19px">${esc(s.addMaint)}</h3><div class="field"><label>${esc(s.serviceDesc)}</label><input id="m-desc" type="text" placeholder="Troca de óleo 5W30" /></div><div class="grid-2"><div class="field"><label>${esc(s.odometer)}</label><input id="m-km" type="text" inputmode="decimal" value="${latestOdo || ''}" /></div><div class="field"><label>${esc(s.date)}</label><input id="m-date" type="date" value="${todayIso()}" /></div></div><div class="field"><label>${esc(s.nextDueKm)}</label><input id="m-next" type="text" inputmode="decimal" placeholder="${latestOdo ? latestOdo + 10000 : ''}" /></div><div class="field"><label>${esc(s.notes)}</label><input id="m-notes" type="text" /></div><div class="grid-2" style="margin-top:6px"><button class="btn-outlined" onclick="closeModal()">${esc(s.cancel)}</button><button class="btn-filled" onclick="submitMaintenance()">${esc(s.save)}</button></div></div>`;
+      document.getElementById('modalBody').innerHTML = `<div class="stack"><h3 style="margin:0;font-size:19px">${esc(s.addMaint)}</h3><div class="field"><label>${esc(s.serviceDesc)}</label><input id="m-desc" type="text" placeholder="Troca de óleo 5W30" /></div><div class="grid-2"><div class="field"><label>${esc(s.odometer)}</label><input id="m-km" type="text" inputmode="decimal" value="${latestOdo || ''}" /></div><div class="field"><label>${esc(s.date)}</label><input id="m-date" type="date" value="${todayIso()}" /></div></div><div class="grid-2"><div class="field"><label>${esc(s.maintCost)}</label><input id="m-cost" type="text" inputmode="decimal" placeholder="450,00" /></div><div class="field"><label>${esc(s.nextDueKm)}</label><input id="m-next" type="text" inputmode="decimal" placeholder="${latestOdo ? latestOdo + 10000 : ''}" /></div></div><div class="field"><label>${esc(s.notes)}</label><input id="m-notes" type="text" /></div><div class="grid-2" style="margin-top:6px"><button class="btn-outlined" onclick="closeModal()">${esc(s.cancel)}</button><button class="btn-filled" onclick="submitMaintenance()">${esc(s.save)}</button></div></div>`;
       document.getElementById('modalBackdrop').classList.add('open');
     };
 
@@ -886,19 +842,6 @@
           </div>
 
           <div class="divider"></div>
-          <div class="field">
-            <label>${esc(s.geminiKeyLbl)}</label>
-            <input id="s-gemini-key" type="password" placeholder="${state.settings.hasServerGeminiKey ? '•••••••• (Apps Script)' : 'AIza... / AQ....'}" value="${esc(state.settings.geminiApiKey)}" />
-          </div>
-          <div class="field">
-            <label>Gemini Model</label>
-            <div class="segmented-group">
-              ${[['gemini-3.8-flash','3.8 Flash'],['gemini-3.5-flash-lite','3.5 Lite'],['gemini-3.6-flash','3.6 Flash']].map(([mod, lbl]) =>
-                `<button class="seg-btn ${state.settings.geminiModel === mod ? 'selected' : ''}" onclick="setGeminiModel('${mod}')">${lbl}</button>`
-              ).join('')}
-            </div>
-          </div>
-
           <div class="field"><label>${esc(s.budgetLbl)}</label><input id="s-budget" type="text" inputmode="decimal" value="${state.settings.monthlyBudgetBrl}" /></div>
 
           <div class="row-between" style="font-size:12.5px;color:var(--md-on-surface-variant)">
@@ -931,21 +874,19 @@
 
     window.closeModal = function() { document.getElementById('modalBackdrop').classList.remove('open'); };
     window.switchTab = function(tab) { state.activeTab = tab; document.querySelectorAll('.tab-view').forEach(el => el.classList.toggle('active', el.id === 'tab-' + tab)); document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab)); renderActiveTab(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    window.setFilterPeriod = function(p) { state.filter.period = p; if (p !== 'ALL') state.filter.year = null; state.chartSelections = {}; renderDashboard(); };
+    window.setFilterPeriod = function(p) { state.filter.period = p; if (p !== 'ALL') state.filter.year = null; if (p === 'CUR_MONTH' || p === 'LAST_MONTH') state.filter.month = null; state.chartSelections = {}; renderDashboard(); };
     window.setFilterYear = function(y) { state.filter.year = state.filter.year === y ? null : y; if (state.filter.year) state.filter.period = 'ALL'; state.chartSelections = {}; renderDashboard(); };
-    window.setFilterMonth = function(m) { state.filter.month = state.filter.month === m ? null : m; state.chartSelections = {}; renderDashboard(); };
+    window.setFilterMonth = function(m) { state.filter.month = state.filter.month === m ? null : m; if (state.filter.month && (state.filter.period === 'CUR_MONTH' || state.filter.period === 'LAST_MONTH')) state.filter.period = 'ALL'; state.chartSelections = {}; renderDashboard(); };
     window.setFilterVol = function(v) { state.filter.vol = v; state.chartSelections = {}; renderDashboard(); };
     window.clearFilters = function() { state.filter = { period: 'ALL', year: null, month: null, vol: 'ALL' }; state.chartSelections = {}; renderDashboard(); };
     window.updateFuelForm = function(k, v) { state.form[k] = v; updateLivePreviewOnly(); };
     window.updateCalc = function(k, v) { state.calc[k] = v; updateCalculatorsOnly(); };
-    window.setLanguage = function(lang) { state.settings.language = lang; state.geminiInsights = null; saveLocalState(); renderAll(); openSettingsModal(); };
+    window.setLanguage = function(lang) { state.settings.language = lang; saveLocalState(); renderAll(); openSettingsModal(); };
     window.setTheme = function(th) { state.settings.theme = th; applyTheme(); saveLocalState(); openSettingsModal(); };
-    window.setGeminiModel = function(mod) { state.settings.geminiModel = mod; saveLocalState(); openSettingsModal(); };
 
     window.saveSettingsModal = async function() {
       state.settings.scriptUrl = (document.getElementById('s-url')?.value || '').trim();
       state.settings.scriptToken = (document.getElementById('s-token')?.value || '').trim();
-      state.settings.geminiApiKey = (document.getElementById('s-gemini-key')?.value || '').trim();
       state.settings.monthlyBudgetBrl = parseNum(document.getElementById('s-budget')?.value) || 600;
       saveLocalState();
       closeModal();
@@ -977,9 +918,10 @@
     window.submitMaintenance = async function() {
       const desc = (document.getElementById('m-desc')?.value || '').trim(), km = parseNum(document.getElementById('m-km')?.value);
       const date = (document.getElementById('m-date')?.value || '').trim() || null, nextDueRaw = (document.getElementById('m-next')?.value || '').trim(), nextDue = nextDueRaw ? parseNum(nextDueRaw) : null;
+      const costRaw = (document.getElementById('m-cost')?.value || '').trim(), cost = costRaw ? parseNum(costRaw) : null;
       const notes = (document.getElementById('m-notes')?.value || '').trim();
       if (!desc || !(km > 0)) { showToast(t().errInvalid); return; }
-      state.pendingMaintenance.push({ id: 'local_m_' + Date.now(), description: desc, odometerKm: km, date, nextDueKm: Number.isFinite(nextDue) ? nextDue : null, notes, synced: false });
+      state.pendingMaintenance.push({ id: 'local_m_' + Date.now(), description: desc, odometerKm: km, date, nextDueKm: Number.isFinite(nextDue) ? nextDue : null, cost: (Number.isFinite(cost) && cost > 0) ? cost : null, notes, synced: false });
       saveLocalState(); closeModal(); renderTools();
       if (isSheetConfigured() && navigator.onLine) { await syncNow(); } else { showToast(t().savedOk); }
     };
@@ -1006,9 +948,8 @@
           state.maintenance = data.maintenance.map(m => Object.assign({}, m, { id: 'maint_' + m.sheetRow, synced: true }));
           state.pendingMaintenance = [];
         }
-        if (data.settings) {
-          state.settings.hasServerGeminiKey = Boolean(data.settings.hasGeminiKey);
-          if (data.settings.monthlyBudgetBrl) state.settings.monthlyBudgetBrl = data.settings.monthlyBudgetBrl;
+        if (data.settings && data.settings.monthlyBudgetBrl) {
+          state.settings.monthlyBudgetBrl = data.settings.monthlyBudgetBrl;
         }
         const all = getAllEnrichedFillUps();
         if (all.length && all[all.length - 1].pricePerLiter > 0) state.calc.gasPrice = all[all.length - 1].pricePerLiter.toFixed(2);
@@ -1027,84 +968,6 @@
       if (isSheetConfigured() && (state.pendingFillUps.length || state.pendingMaintenance.length)) syncNow();
     });
 
-    // =========================================================================
-    // Gemini AI (Direct key OR Apps Script server-side proxy)
-    // =========================================================================
-    window.generateGeminiInsights = async function() {
-      const all = getAllEnrichedFillUps(), maint = getAllMaintenance(), ctx = buildGeminiContext(all, maint, computeForecast(all));
-      state.insightsError = '';
-      state.isGeneratingInsights = true; renderInsights();
-      try {
-        if (state.settings.geminiApiKey) {
-          const langName = state.settings.language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'English';
-          const sys = `You are an automotive fuel-economy analyst. Produce 5 actionable insights from the fuel log. Respond ONLY with valid JSON: {"insights":[{"category":"ECONOMY|PRICING|HABITS|MAINTENANCE|FORECAST","title":"short","summary":"2 concise sentences with numbers","metricBadge":"short pill","tone":"POSITIVE|WARNING|INFO"}]}. Write in ${langName}.`;
-          const raw = await callGeminiDirect(sys, [{ role: 'user', parts: [{ text: ctx }] }], true);
-          state.geminiInsights = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim()).insights || null;
-        } else if (isSheetConfigured() && state.settings.hasServerGeminiKey) {
-          const res = await gasPost({ action: 'generateInsights', datasetContext: ctx, language: state.settings.language });
-          state.geminiInsights = res.insights || null;
-        } else {
-          state.isGeneratingInsights = false; renderInsights(); openSettingsModal(); return;
-        }
-      } catch (e) {
-        state.insightsError = e.message || String(e);
-      }
-      state.isGeneratingInsights = false;
-      renderInsights();
-    };
-
-    window.sendChatFromInput = function() {
-      const el = document.getElementById('chatInput');
-      if (!el || !el.value.trim()) return;
-      const q = el.value.trim(); el.value = ''; sendChat(q);
-    };
-
-    window.sendChat = async function(q) {
-      if (!q || state.isChatLoading) return;
-      const historyBefore = state.chat.slice();
-      state.chat.push({ isUser: true, text: q });
-      const all = getAllEnrichedFillUps(), maint = getAllMaintenance(), ctx = buildGeminiContext(all, maint, computeForecast(all));
-      state.isChatLoading = true; renderInsights();
-      try {
-        let ans;
-        if (state.settings.geminiApiKey) {
-          const langName = state.settings.language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'English';
-          const sys = `You are the AI co-pilot inside Controle Combustível. Answer concisely using ONLY this dataset, in ${langName}:\n\n${ctx}`;
-          const contents = historyBefore.slice(-10).map(m => ({ role: m.isUser ? 'user' : 'model', parts: [{ text: m.text }] }));
-          contents.push({ role: 'user', parts: [{ text: q }] });
-          ans = await callGeminiDirect(sys, contents, false);
-        } else if (isSheetConfigured() && state.settings.hasServerGeminiKey) {
-          const res = await gasPost({ action: 'chat', datasetContext: ctx, history: historyBefore, message: q, language: state.settings.language });
-          ans = res.reply;
-        } else {
-          ans = t().geminiHint;
-        }
-        state.chat.push({ isUser: false, text: ans });
-      } catch (e) {
-        state.chat.push({ isUser: false, text: 'Error: ' + (e.message || String(e)) });
-      }
-      state.isChatLoading = false;
-      renderInsights();
-    };
-
-    window.clearChat = function() { state.chat = []; renderInsights(); };
-
-    async function callGeminiDirect(systemPrompt, contents, jsonMode) {
-      const apiKey = state.settings.geminiApiKey.trim();
-      const base = apiKey.startsWith('AQ.')
-        ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/'
-        : 'https://generativelanguage.googleapis.com/v1beta/models/';
-      const url = `${base}${encodeURIComponent(state.settings.geminiModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents }, jsonMode ? { generationConfig: { responseMimeType: 'application/json' } } : {}))
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || ('HTTP ' + res.status));
-      return (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
-    }
-
     function updateHeaderBadges() {
       const s = t();
       document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (s[k]) el.textContent = s[k]; });
@@ -1118,7 +981,6 @@
       updateHeaderBadges();
       if (state.activeTab === 'dashboard') renderDashboard();
       else if (state.activeTab === 'add') renderAddFuel();
-      else if (state.activeTab === 'insights') renderInsights();
       else if (state.activeTab === 'tools') renderTools();
     }
 

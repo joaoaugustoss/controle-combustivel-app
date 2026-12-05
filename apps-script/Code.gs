@@ -16,25 +16,11 @@
 const API_SECRET = 'CHANGE_ME_TO_A_STRONG_SECRET';
 const FUEL_SHEET_NAME = 'Página1';
 const MAINTENANCE_SHEET_NAME = 'Página2';
-const PROP_GEMINI_KEY = 'GEMINI_API_KEY';
-const PROP_GEMINI_MODEL = 'GEMINI_MODEL';
 const PROP_MONTHLY_BUDGET = 'MONTHLY_BUDGET_BRL';
 const PROP_LANGUAGE = 'APP_LANGUAGE';
-const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
-const DEPRECATED_MODELS = {
-  'gemini-2.5-flash': 'gemini-3.8-flash',
-  'gemini-2.0-flash': 'gemini-3.8-flash',
-  'gemini-2.5-pro': 'gemini-3.8-flash'
-};
 
 function getSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
-}
-
-function normalizeModel_(model) {
-  const m = String(model || '').trim();
-  if (!m) return DEFAULT_GEMINI_MODEL;
-  return DEPRECATED_MODELS[m] || m;
 }
 
 function isAuthorized_(token) {
@@ -94,7 +80,7 @@ function doGet(e) {
 
 /**
  * POST handler (accepts both text/plain CORS-simple JSON from GitHub Pages PWA
- * and application/json from the Android app).
+ * and application/json).
  */
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -107,15 +93,6 @@ function doPost(e) {
 
     const action = body.action || '';
 
-    // Actions that don't need spreadsheet write lock
-    if (action === 'generateInsights') {
-      const insights = generateGeminiInsightsServer(body.datasetContext || '', body.language || 'pt-BR');
-      return jsonResponse_({ ok: true, insights: insights });
-    }
-    if (action === 'chat') {
-      const reply = chatWithGeminiServer(body.datasetContext || '', body.history || [], body.message || '', body.language || 'pt-BR');
-      return jsonResponse_({ ok: true, reply: reply });
-    }
     if (action === 'saveSettings') {
       const settings = saveServerSettings(body.settings || {});
       return jsonResponse_({ ok: true, settings: settings });
@@ -207,12 +184,6 @@ function batchSyncFromClient(payload) {
 
 function saveServerSettings(settings) {
   const props = PropertiesService.getUserProperties();
-  if (settings.geminiApiKey !== undefined && settings.geminiApiKey !== '__UNCHANGED__') {
-    props.setProperty(PROP_GEMINI_KEY, String(settings.geminiApiKey || '').trim());
-  }
-  if (settings.geminiModel) {
-    props.setProperty(PROP_GEMINI_MODEL, normalizeModel_(settings.geminiModel));
-  }
   if (settings.monthlyBudgetBrl !== undefined) {
     props.setProperty(PROP_MONTHLY_BUDGET, String(Number(settings.monthlyBudgetBrl) || 600));
   }
@@ -224,91 +195,29 @@ function saveServerSettings(settings) {
 
 function getServerSettings() {
   const props = PropertiesService.getUserProperties();
-  const key = props.getProperty(PROP_GEMINI_KEY) || '';
   return {
-    hasGeminiKey: Boolean(key),
-    geminiModel: normalizeModel_(props.getProperty(PROP_GEMINI_MODEL)),
     monthlyBudgetBrl: Number(props.getProperty(PROP_MONTHLY_BUDGET) || 600),
     language: props.getProperty(PROP_LANGUAGE) || 'pt-BR'
   };
 }
 
-function generateGeminiInsightsServer(datasetContext, language) {
-  const props = PropertiesService.getUserProperties();
-  const apiKey = props.getProperty(PROP_GEMINI_KEY) || '';
-  const model = normalizeModel_(props.getProperty(PROP_GEMINI_MODEL));
-  if (!apiKey) {
-    throw new Error('Gemini API key not configured. Add it in Settings.');
-  }
-  const langName = language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'English';
-  const systemPrompt =
-    'You are an expert automotive fuel-economy and personal-finance analyst. ' +
-    'Analyze the user\'s real vehicle fuel log ("Controle Combustível") and produce 5 actionable, data-grounded insights. ' +
-    'Respond ONLY with valid JSON matching: ' +
-    '{"insights":[{"category":"ECONOMY|PRICING|HABITS|MAINTENANCE|FORECAST","title":"short title","summary":"2 concise sentences citing exact numbers","metricBadge":"short KPI pill e.g. 10.8 km/L","tone":"POSITIVE|WARNING|INFO"}]}. ' +
-    'Write all titles and summaries in ' + langName + '. Use R$ for currency.';
-
-  const text = callGeminiApi_(apiKey, model, {
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-    contents: [{ role: 'user', parts: [{ text: 'Analyze this fuel database:\n\n' + datasetContext }] }],
-    generationConfig: { responseMimeType: 'application/json' }
-  });
-  const cleaned = text.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-  const parsed = JSON.parse(cleaned);
-  return parsed.insights || [];
-}
-
-function chatWithGeminiServer(datasetContext, history, userMessage, language) {
-  const props = PropertiesService.getUserProperties();
-  const apiKey = props.getProperty(PROP_GEMINI_KEY) || '';
-  const model = normalizeModel_(props.getProperty(PROP_GEMINI_MODEL));
-  if (!apiKey) {
-    throw new Error('Gemini API key not configured. Add it in Settings.');
-  }
-  const langName = language === 'pt-BR' ? 'Brazilian Portuguese (pt-BR)' : 'English';
-  const systemPrompt =
-    'You are the AI co-pilot inside the "Controle Combustível" web app. ' +
-    'Answer the user\'s questions accurately using ONLY the fuel & maintenance dataset below. ' +
-    'Be concise, practical, and cite exact numbers/dates from the data. ' +
-    'Reply in ' + langName + ' unless the user writes in another language.\n\n' + datasetContext;
-
-  const contents = [];
-  (history || []).slice(-12).forEach(function (m) {
-    contents.push({ role: m.isUser ? 'user' : 'model', parts: [{ text: m.text }] });
-  });
-  contents.push({ role: 'user', parts: [{ text: userMessage }] });
-
-  return callGeminiApi_(apiKey, model, {
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-    contents: contents
-  });
-}
-
-function callGeminiApi_(apiKey, model, payload) {
-  const key = String(apiKey || '').trim();
-  const base = key.indexOf('AQ.') === 0
-    ? 'https://aiplatform.googleapis.com/v1/publishers/google/models/'
-    : 'https://generativelanguage.googleapis.com/v1beta/models/';
-  const url = base + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
-  const resp = UrlFetchApp.fetch(url, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify(payload),
-    muteHttpExceptions: true
-  });
-  const code = resp.getResponseCode();
-  const body = resp.getContentText();
-  const parsed = JSON.parse(body || '{}');
-  if (code < 200 || code >= 300) {
-    throw new Error('Gemini HTTP ' + code + ': ' + ((parsed.error && parsed.error.message) || body.slice(0, 200)));
-  }
-  const parts = (parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts) || [];
-  return parts.map(function (p) { return p.text || ''; }).join('\n').trim();
-}
-
 // ============================================================================
 // Spreadsheet Read / Formula-Safe Write Helpers
 // ============================================================================
+
+function parseCurrencyNumber_(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  if (typeof value === 'number') return isNaN(value) ? null : value;
+  let s = String(value).trim().replace(/^R\$\s*/i, '').replace(/\s+/g, '');
+  if (!s) return null;
+  if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1 && s.lastIndexOf(',') > s.lastIndexOf('.')) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else {
+    s = s.replace(',', '.');
+  }
+  const n = Number(s);
+  return isNaN(n) ? null : n;
+}
 
 function readAllData_() {
   const ss = getSpreadsheet_();
@@ -345,7 +254,7 @@ function readAllData_() {
   const maintenance = [];
   if (maintSheet) {
     const lastRow = maintSheet.getLastRow();
-    const numCols = Math.max(2, Math.min(5, maintSheet.getLastColumn() || 2));
+    const numCols = Math.max(2, Math.min(6, maintSheet.getLastColumn() || 2));
     if (lastRow >= 1) {
       const values = maintSheet.getRange(1, 1, lastRow, numCols).getValues();
       for (let i = 0; i < values.length; i++) {
@@ -356,13 +265,19 @@ function readAllData_() {
         if (i === 0 && (desc.toLowerCase() === 'descrição' || desc.toLowerCase() === 'description')) continue;
         const dateVal = numCols >= 3 && row[2] ? formatDateIso_(row[2], tz) : null;
         const nextDueVal = (numCols >= 4 && row[3] !== '' && row[3] !== null && row[3] !== undefined) ? Number(row[3]) : null;
-        const notesVal = numCols >= 5 && row[4] ? String(row[4]) : '';
+        let notesVal = numCols >= 5 && row[4] ? String(row[4]).trim() : '';
+        let costVal = numCols >= 6 ? parseCurrencyNumber_(row[5]) : null;
+        if (costVal === null && /^R\$\s*[\d.,]+$/i.test(notesVal)) {
+          costVal = parseCurrencyNumber_(notesVal);
+          notesVal = '';
+        }
         maintenance.push({
           sheetRow: i + 1,
           description: desc,
           odometerKm: Number(km) || 0,
           date: dateVal,
           nextDueKm: (nextDueVal !== null && !isNaN(nextDueVal)) ? nextDueVal : null,
+          cost: (costVal !== null && costVal > 0) ? costVal : null,
           notes: notesVal
         });
       }
@@ -459,6 +374,10 @@ function insertMaintenance_(item) {
   if (item.date) sheet.getRange(targetRow, 3).setValue(parseIsoDate_(String(item.date))).setNumberFormat('dd/MM/yyyy');
   if (item.nextDueKm !== null && item.nextDueKm !== undefined && item.nextDueKm !== '') sheet.getRange(targetRow, 4).setValue(Number(item.nextDueKm));
   if (item.notes) sheet.getRange(targetRow, 5).setValue(String(item.notes));
+  const costVal = parseCurrencyNumber_(item.cost);
+  if (costVal !== null && costVal > 0) {
+    sheet.getRange(targetRow, 6).setValue(costVal).setNumberFormat('R$ #,##0.00');
+  }
 
   SpreadsheetApp.flush();
   return targetRow;

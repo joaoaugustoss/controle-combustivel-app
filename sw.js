@@ -1,4 +1,4 @@
-const CACHE_NAME = 'controle-combustivel-pwa-v3';
+const CACHE_NAME = 'controle-combustivel-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Only cache same-origin static PWA assets (never cache Apps Script / Gemini API calls)
+  // Only cache same-origin static PWA assets (never cache Apps Script API calls)
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
