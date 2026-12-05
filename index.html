@@ -1124,10 +1124,39 @@
     function showToast(msg) { const el = document.getElementById('snackbar'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
     window.addEventListener('scroll', () => { document.getElementById('topBar')?.classList.toggle('scrolled', window.scrollY > 4); });
 
+    function applyHashSetup() {
+      const h = location.hash || '';
+      if (!h.startsWith('#setup')) return false;
+      const qIdx = h.indexOf('?');
+      if (qIdx === -1) return false;
+      const params = new URLSearchParams(h.slice(qIdx + 1));
+      const url = (params.get('url') || '').trim();
+      const token = (params.get('token') || '').trim();
+      let changed = false;
+      if (url && /^https:\/\/script\.google\.com\//i.test(url)) {
+        state.settings.scriptUrl = url;
+        changed = true;
+      }
+      if (token) {
+        state.settings.scriptToken = token;
+        changed = true;
+      }
+      if (changed) {
+        saveLocalState();
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+      }
+      return changed;
+    }
+
     loadLocalState();
+    const hadHashSetup = applyHashSetup();
     if (location.hash === '#add') state.activeTab = 'add';
     renderAll();
-    if (isSheetConfigured() && navigator.onLine) syncNow();
+    if (hadHashSetup && !isSheetConfigured()) {
+      openSettingsModal();
+    } else if (isSheetConfigured() && navigator.onLine) {
+      syncNow();
+    }
   </script>
 </body>
 </html>
