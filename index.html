@@ -142,15 +142,17 @@
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding: 0 8px env(safe-area-inset-bottom, 0px);
       background: var(--md-surface-container); border-top: 1px solid var(--md-outline-variant);
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40;
+      display: flex; align-items: stretch; justify-content: center; z-index: 40;
     }
+    .bottom-nav .nav-item { flex: 1; max-width: 180px; }
     .nav-item {
       appearance: none; border: none; background: transparent; color: var(--md-on-surface-variant);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
       gap: 4px; cursor: pointer; padding: 6px 4px; font: inherit; font-size: 11px; font-weight: 600;
     }
+    .nav-rail .nav-item { width: 100%; }
     .nav-item .nav-pill { width: 56px; height: 32px; border-radius: 999px; display: grid; place-items: center; transition: background 0.18s; }
     .nav-item.active { color: var(--md-on-surface); }
     .nav-item.active .nav-pill { background: var(--md-primary-container); color: var(--md-on-primary-container); }
